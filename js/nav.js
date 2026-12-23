@@ -4,7 +4,7 @@
   const me = document.currentScript || [...document.scripts].find(s => /\/js\/nav\.js/.test(s.src));
   const root = new URL('..', me.src).href;
   const here = location.href.split('#')[0].split('?')[0];
-  const pages = [['Home', ''], ['Catholic Autopoietic', 'catholic/'], ['Catholic Process', 'catholic/process/'], ['Protestant', 'protestant/']];
+  const pages = [['Home', ''], ['Catholic Autopoietic', 'catholic/'], ['Catholic Process', 'catholic/process/']];
   const css = `
   .fsn{position:fixed;top:12px;z-index:1000;display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 14px;border-radius:999px;
     background:rgba(255,255,255,.93);color:#24232a;border:1px solid rgba(36,35,42,.16);box-shadow:0 2px 10px rgba(20,16,28,.14);font:600 15px/1 "Source Sans 3",system-ui,sans-serif;
