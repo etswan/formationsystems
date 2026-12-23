@@ -35,7 +35,20 @@ const EVENTS = {
   choir: { n: 'Visiting choir', r: .52, s: .45, ed: .04, inq: .0015, aud: m => m.gs.some(g => g.kinds.includes('choir')) ? 1.4 : 1 },
   wyd: { n: 'World Youth Day', r: 9, s: .85, ed: .025, inq: .002, young: true, aud: m => m.band === 1 || m.band === 2 ? 1 : .12 },
   proc: { n: 'Eucharistic procession', r: .55, s: .5, ed: .035, inq: .001, bond: .04, aud: () => 1 } };
-function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
+// Random numbers: xoshiro128** 1.0 (Blackman & Vigna, 2021), its 128-bit state seeded with SplitMix64.
+// Each draw is a uniform number in (0, 1) taken from the upper 24 bits of the 32-bit output.
+function rng(seed) {
+  const M = (1n << 64n) - 1n; let z = BigInt.asUintN(64, BigInt(Math.floor(seed)));
+  const sm = () => { z = (z + 0x9e3779b97f4a7c15n) & M; let r = z; r = ((r ^ (r >> 30n)) * 0xbf58476d1ce4e5b9n) & M; r = ((r ^ (r >> 27n)) * 0x94d049bb133111ebn) & M; return r ^ (r >> 31n); };
+  const a = sm(), b = sm();
+  const s = new Uint32Array([Number(a & 0xffffffffn), Number(a >> 32n), Number(b & 0xffffffffn), Number(b >> 32n)]);
+  const rotl = (x, k) => (x << k) | (x >>> (32 - k));
+  return () => {
+    const out = Math.imul(rotl(Math.imul(s[1], 5), 7), 9) >>> 0, t = s[1] << 9;
+    s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3]; s[2] ^= t; s[3] = rotl(s[3], 11);
+    return ((out >>> 8) + 0.5) / 16777216;
+  };
+}
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
 const slerp = (a, b, t) => norm([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
